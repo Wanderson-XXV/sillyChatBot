@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Npc {
+  id                String        @id @default(cuid())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  name              String
+  title             String?
+  race              String
+  ancestryNotes     String?
+  profession        String
+  storyRole         String
+  vibe              String
+  alignmentOrder    String
+  alignmentMoral    String
+  settingSummary    String
+  promptNotes       String?
+  backstory         String
+  appearance        String
+  clothing          String
+  personality       String
+  bonds             String
+  flaws             String
+  interests         String
+  conflicts         String
+  locations         String
+  secrets           String?
+  mannerisms        String?
+  age               String?
+  genderExpression  String?
+  pronouns          String?
+  gold              Int           @default(0)
+  silver            Int           @default(0)
+  copper            Int           @default(0)
+  rawJson           String
+  portraitUploads   Upload[]
+  outgoingRelations NpcRelation[] @relation("OutgoingRelations")
+  incomingRelations NpcRelation[] @relation("IncomingRelations")
+}
+
+model NpcRelation {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  type        String
+  description String?
+  sourceNpcId String
+  targetNpcId String
+  sourceNpc   Npc      @relation("OutgoingRelations", fields: [sourceNpcId], references: [id], onDelete: Cascade)
+  targetNpc   Npc      @relation("IncomingRelations", fields: [targetNpcId], references: [id], onDelete: Cascade)
+
+  @@index([sourceNpcId])
+  @@index([targetNpcId])
+}
+
+model Upload {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  originalName String
+  mimeType     String
+  fileName     String
+  filePath     String
+  size         Int
+  npcId        String?
+  npc          Npc?     @relation(fields: [npcId], references: [id], onDelete: SetNull)
+}
